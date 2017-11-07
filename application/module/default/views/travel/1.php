@@ -1,20 +1,28 @@
 <?php
 $listTravel = $this->listTravel;
+$linkOpen = $this->linkOpen;
 $listItem   = empty($this->listItem) ? [] : $this->listItem;
-// echo "<pre>";
-// print_r($listItem);    
-// echo "</pre>";
+foreach ($linkOpen as $value) {	
+	$openLink[] = $value['name'];
+}
 ?>
 <div class="logo-item">
-	<!-- <div class="container-fluid"> -->
+	<div class="logo-croll">		
 		<div class="row">
+			
 			<?php foreach ($listTravel as $value): 
-			$link = URL::createLink('default','travel','ajaxTravel',['id'=>Helper::cutCharacter($value['domain'],'/','.')]);
+			$domain = Helper::cutCharacter($value['domain'],'/','.');
+			$linkAjax = URL::createLink('default','travel','ajax',['id'=>$domain]);
+			$linkOpen = (in_array($value['domain'],$openLink)) ? URL_ACCESSTRADE."?url=".urlencode($value['domain']) : "#";
 			?>
 			<div class="card">
 				<div class="card-block">
 					<div class="logo-product">
-						<a href="#" title="<?php echo $value['domain'] ?>" onclick="selectTravel(<?php echo "'".$link ."'"?>)">
+						<a 	href="<?php echo $linkOpen ?>" 
+							title="<?php echo $value['title'] ?>"
+							onclick="selectAjax(<?php echo "'".$linkAjax ."'"?>, <?php echo "'".$value['domain']."'" ?>)"
+							<?php if($linkOpen != "#") echo 'target="_blank"'?>
+							>
 							<img src="<?php echo  $value['logo']?>" class="card-img-top">
 						</a>
 					</div>
@@ -22,35 +30,38 @@ $listItem   = empty($this->listItem) ? [] : $this->listItem;
 			</div>
 		<?php endforeach ?>
 	</div>
-	<!-- </div> -->
 </div>
-<div class="w-100"></div>
-<?php if(!empty($listItem)) {?>
+<div class="w-100 "></div>
+
+
+<div id="loader"></div>
 <div class="product-item">
+	<?php if(!empty($listItem)) {?>
 	<div class="container">
 		<div class="row ">
 			<?php foreach ($listItem['title'] as $key => $value): ?>
 				<div class="col-md-4 col-sm-6 ">
-					<div class="product-detail">
-						<img  src="<?php echo $listItem['link'][$key] ?>" alt="Card image cap">
-						<div>
-							<h6><?php echo $listItem['title'][$key] ?></h6>
-							<p class="price">
-								<strike>
-									<?php  if(isset($listItem['giacu'][$key])) {echo $listItem['giacu'][$key]; }
-									?>
-								</strike>
-								<strong><?php echo $listItem['giamoi'][$key] ?></strong>
-							</p>
-							<p class="price-product">
-								<?php echo $listItem['time'][$key] ?>
-							</p>
+					<a href="<?php if(isset($listItem['link'][$key])) echo URL_ACCESSTRADE."?url=".urlencode($listItem['link'][$key]) ?>" target="_blank">
+						<div class="product-detail">
+							<img  src="<?php if(isset($listItem['image'][$key])) echo $listItem['image'][$key] ?>" alt="Card image cap">
+							<div class="intro">
+								<h6><?php if(isset($listItem['title'][$key])) echo $listItem['title'][$key] ?></h6>
+								<p class="price">
+									<strike>
+										<?php  if(isset($listItem['giacu'][$key])) {echo $listItem['giacu'][$key]; }
+										?>
+									</strike>
+									<strong><?php if(isset($listItem['price'][$key])) echo $listItem['price'][$key] ?></strong>
+								</p>
+								<p class="time">
+									<?php if(isset($listItem['time'][$key])) echo $listItem['time'][$key] ?>
+								</p>
+							</div>
 						</div>
-					</div>
+					</a>
 				</div> 
 			<?php endforeach ?>
 		</div>
 	</div>
+	<?php } ?>
 </div>
-<?php } ?>
-<!-- echo mb_substr($listItem['title'][$key], 0, mb_stripos($listItem['title'][$key], ' ', 40)). ' ...'  -->
